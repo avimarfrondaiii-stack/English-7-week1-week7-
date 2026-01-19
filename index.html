@@ -1,0 +1,2011 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Learning Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      font-family: 'DM Sans', sans-serif;
+    }
+    
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    }
+    
+    .card-gradient {
+      background: linear-gradient(145deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+      backdrop-filter: blur(10px);
+    }
+    
+    .glow {
+      box-shadow: 0 0 40px rgba(99, 102, 241, 0.3);
+    }
+    
+    .week-card {
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    
+    .week-card:hover {
+      transform: translateY(-8px) scale(1.02);
+    }
+    
+    .drag-item {
+      cursor: grab;
+      transition: all 0.2s ease;
+    }
+    
+    .drag-item:active {
+      cursor: grabbing;
+    }
+    
+    .drag-item.dragging {
+      opacity: 0.5;
+      transform: scale(1.05);
+    }
+    
+    .drop-zone {
+      transition: all 0.3s ease;
+    }
+    
+    .drop-zone.drag-over {
+      background: rgba(99, 102, 241, 0.3);
+      border-color: #6366f1;
+    }
+    
+    .pulse-ring {
+      animation: pulse-ring 2s infinite;
+    }
+    
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4); }
+      70% { box-shadow: 0 0 0 15px rgba(99, 102, 241, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    .float {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    
+    .shimmer {
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+      background-size: 200% 100%;
+      animation: shimmer 3s infinite;
+    }
+    
+    .progress-bar {
+      transition: width 0.5s ease;
+    }
+    
+    .tab-active {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    }
+    
+    .scroll-container::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    
+    .scroll-container::-webkit-scrollbar-track {
+      background: rgba(255,255,255,0.1);
+      border-radius: 3px;
+    }
+    
+    .scroll-container::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.5);
+      border-radius: 3px;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full w-full gradient-bg text-white overflow-auto scroll-container"><!-- Navigation Header -->
+   <header class="sticky top-0 z-50 px-6 py-4 bg-opacity-90 backdrop-blur-lg border-b border-white/10">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+     <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center font-display font-bold text-lg glow">
+       📚
+      </div>
+      <div>
+       <h1 id="main-title" class="font-display font-bold text-xl">Interactive Learning Hub</h1>
+       <p id="subtitle" class="text-xs text-indigo-300">7-Week Digital Skills Journey</p>
+      </div>
+     </div>
+     <div class="flex items-center gap-4">
+      <div class="hidden md:flex items-center gap-2 bg-white/10 rounded-full px-4 py-2"><span class="text-sm text-indigo-200">Overall:</span>
+       <div class="w-32 h-2 bg-white/20 rounded-full overflow-hidden">
+        <div id="total-progress" class="progress-bar h-full bg-gradient-to-r from-green-400 to-emerald-500 rounded-full" style="width: 0%"></div>
+       </div><span id="progress-text" class="text-sm font-semibold text-green-400">0%</span>
+      </div><button id="scores-btn" class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg transition-all text-sm font-medium"> 📊 Scores </button> <button id="home-btn" class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg transition-all text-sm font-medium"> 🏠 Home </button>
+     </div>
+    </div>
+   </header><!-- Main Content Area -->
+   <main id="main-content" class="max-w-7xl mx-auto px-6 py-8"><!-- Home View -->
+    <div id="home-view"><!-- Hero Section -->
+     <section class="text-center mb-12 py-8">
+      <div class="inline-block mb-4 px-4 py-2 bg-indigo-500/20 rounded-full text-indigo-300 text-sm font-medium">
+       ✨ 7 Interactive Weeks of Learning
+      </div>
+      <h2 class="font-display text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white via-indigo-200 to-purple-300 bg-clip-text text-transparent">Master Digital Literacy Skills</h2>
+      <p class="text-lg text-indigo-200 max-w-2xl mx-auto">From text structures to publishing, explore interactive activities designed for the modern learner.</p>
+     </section><!-- Week Cards Grid -->
+     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"><!-- Week 1 -->
+      <div class="week-card card-gradient rounded-2xl p-6 border border-white/10 cursor-pointer" data-week="1">
+       <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center text-2xl mb-4 float">
+        🔀
+       </div>
+       <div class="flex items-center gap-2 mb-2"><span class="px-2 py-1 bg-pink-500/20 text-pink-300 text-xs rounded-full font-medium">Week 1</span> <span class="text-xs text-gray-400">Interactive</span>
+       </div>
+       <h3 class="font-display font-bold text-lg mb-2">Text Structure</h3>
+       <p class="text-sm text-gray-400 mb-4">The Drag-and-Drop Battle: K-Pop vs OPM Venn Diagram</p>
+       <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+         <div class="w-2 h-2 rounded-full bg-pink-400 pulse-ring"></div><span class="text-xs text-pink-300">Start Activity</span>
+        </div>
+        <svg class="w-5 h-5 text-pink-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+       </div>
+      </div><!-- Week 2 -->
+      <div class="week-card card-gradient rounded-2xl p-6 border border-white/10 cursor-pointer" data-week="2">
+       <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-2xl mb-4 float" style="animation-delay: 0.2s">
+        🔍
+       </div>
+       <div class="flex items-center gap-2 mb-2"><span class="px-2 py-1 bg-amber-500/20 text-amber-300 text-xs rounded-full font-medium">Week 2</span> <span class="text-xs text-gray-400">Adventure</span>
+       </div>
+       <h3 class="font-display font-bold text-lg mb-2">Critical Comprehension</h3>
+       <p class="text-sm text-gray-400 mb-4">The Digital Detective: Choose Your Own Adventure</p>
+       <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+         <div class="w-2 h-2 rounded-full bg-amber-400 pulse-ring"></div><span class="text-xs text-amber-300">Start Activity</span>
+        </div>
+        <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+       </div>
+      </div><!-- Week 3 -->
+      <div class="week-card card-gradient rounded-2xl p-6 border border-white/10 cursor-pointer" data-week="3">
+       <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-2xl mb-4 float" style="animation-delay: 0.4s">
+        📊
+       </div>
+       <div class="flex items-center gap-2 mb-2"><span class="px-2 py-1 bg-emerald-500/20 text-emerald-300 text-xs rounded-full font-medium">Week 3</span> <span class="text-xs text-gray-400">Builder</span>
+       </div>
+       <h3 class="font-display font-bold text-lg mb-2">Non-Linear Texts</h3>
+       <p class="text-sm text-gray-400 mb-4">The Infographic Builder: Visualize Data</p>
+       <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+         <div class="w-2 h-2 rounded-full bg-emerald-400 pulse-ring"></div><span class="text-xs text-emerald-300">Start Activity</span>
+        </div>
+        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+       </div>
+      </div><!-- Week 4 -->
+      <div class="week-card card-gradient rounded-2xl p-6 border border-white/10 cursor-pointer" data-week="4">
+       <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center text-2xl mb-4 float" style="animation-delay: 0.6s">
+        📰
+       </div>
+       <div class="flex items-center gap-2 mb-2"><span class="px-2 py-1 bg-blue-500/20 text-blue-300 text-xs rounded-full font-medium">Week 4</span> <span class="text-xs text-gray-400">Simulator</span>
+       </div>
+       <h3 class="font-display font-bold text-lg mb-2">Journalistic Q-P-S</h3>
+       <p class="text-sm text-gray-400 mb-4">The Newsroom Simulator: Quote, Paraphrase, Summarize</p>
+       <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+         <div class="w-2 h-2 rounded-full bg-blue-400 pulse-ring"></div><span class="text-xs text-blue-300">Start Activity</span>
+        </div>
+        <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+       </div>
+      </div><!-- Week 5 -->
+      <div class="week-card card-gradient rounded-2xl p-6 border border-white/10 cursor-pointer" data-week="5">
+       <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center text-2xl mb-4 float" style="animation-delay: 0.8s">
+        🎯
+       </div>
+       <div class="flex items-center gap-2 mb-2"><span class="px-2 py-1 bg-red-500/20 text-red-300 text-xs rounded-full font-medium">Week 5</span> <span class="text-xs text-gray-400">Challenge</span>
+       </div>
+       <h3 class="font-display font-bold text-lg mb-2">Propaganda</h3>
+       <p class="text-sm text-gray-400 mb-4">The Ad-Buster Challenge: Identify Techniques</p>
+       <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+         <div class="w-2 h-2 rounded-full bg-red-400 pulse-ring"></div><span class="text-xs text-red-300">Start Activity</span>
+        </div>
+        <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+       </div>
+      </div><!-- Week 6 -->
+      <div class="week-card card-gradient rounded-2xl p-6 border border-white/10 cursor-pointer" data-week="6">
+       <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-2xl mb-4 float" style="animation-delay: 1s">
+        🔺
+       </div>
+       <div class="flex items-center gap-2 mb-2"><span class="px-2 py-1 bg-violet-500/20 text-violet-300 text-xs rounded-full font-medium">Week 6</span> <span class="text-xs text-gray-400">Puzzle</span>
+       </div>
+       <h3 class="font-display font-bold text-lg mb-2">Inverted Pyramid</h3>
+       <p class="text-sm text-gray-400 mb-4">Digital Puzzle: Reorder News Sentences</p>
+       <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+         <div class="w-2 h-2 rounded-full bg-violet-400 pulse-ring"></div><span class="text-xs text-violet-300">Start Activity</span>
+        </div>
+        <svg class="w-5 h-5 text-violet-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+       </div>
+      </div><!-- Week 7 -->
+      <div class="week-card card-gradient rounded-2xl p-6 border border-white/10 cursor-pointer" data-week="7">
+       <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-fuchsia-500 to-pink-600 flex items-center justify-center text-2xl mb-4 float" style="animation-delay: 1.2s">
+        ✏️
+       </div>
+       <div class="flex items-center gap-2 mb-2"><span class="px-2 py-1 bg-fuchsia-500/20 text-fuchsia-300 text-xs rounded-full font-medium">Week 7</span> <span class="text-xs text-gray-400">Collaborative</span>
+       </div>
+       <h3 class="font-display font-bold text-lg mb-2">Publishing &amp; Revision</h3>
+       <p class="text-sm text-gray-400 mb-4">Peer Review 2.0: The Virtual Red Pen</p>
+       <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+         <div class="w-2 h-2 rounded-full bg-fuchsia-400 pulse-ring"></div><span class="text-xs text-fuchsia-300">Start Activity</span>
+        </div>
+        <svg class="w-5 h-5 text-fuchsia-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+       </div>
+      </div>
+     </div><!-- Tools Reference -->
+     <section class="mt-12 card-gradient rounded-2xl p-8 border border-white/10">
+      <h3 class="font-display font-bold text-xl mb-6 flex items-center gap-3"><span class="text-2xl">🛠️</span> Recommended Tools</h3>
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
+       <div class="text-center p-4 bg-white/5 rounded-xl hover:bg-white/10 transition-all">
+        <div class="text-3xl mb-2">
+         📝
+        </div><span class="text-xs text-gray-300">Google Forms</span>
+       </div>
+       <div class="text-center p-4 bg-white/5 rounded-xl hover:bg-white/10 transition-all">
+        <div class="text-3xl mb-2">
+         🎓
+        </div><span class="text-xs text-gray-300">Nearpod</span>
+       </div>
+       <div class="text-center p-4 bg-white/5 rounded-xl hover:bg-white/10 transition-all">
+        <div class="text-3xl mb-2">
+         🎮
+        </div><span class="text-xs text-gray-300">Quizizz</span>
+       </div>
+       <div class="text-center p-4 bg-white/5 rounded-xl hover:bg-white/10 transition-all">
+        <div class="text-3xl mb-2">
+         📌
+        </div><span class="text-xs text-gray-300">Padlet</span>
+       </div>
+       <div class="text-center p-4 bg-white/5 rounded-xl hover:bg-white/10 transition-all">
+        <div class="text-3xl mb-2">
+         🎨
+        </div><span class="text-xs text-gray-300">Canva</span>
+       </div>
+       <div class="text-center p-4 bg-white/5 rounded-xl hover:bg-white/10 transition-all">
+        <div class="text-3xl mb-2">
+         🗂️
+        </div><span class="text-xs text-gray-300">Jamboard</span>
+       </div>
+       <div class="text-center p-4 bg-white/5 rounded-xl hover:bg-white/10 transition-all">
+        <div class="text-3xl mb-2">
+         📄
+        </div><span class="text-xs text-gray-300">Google Docs</span>
+       </div>
+      </div>
+     </section>
+    </div><!-- Activity Views (Hidden by default) -->
+    <div id="activity-view" class="hidden"><!-- Content populated dynamically -->
+    </div><!-- Scores Modal -->
+    <div id="scores-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+     <div class="card-gradient rounded-2xl border border-white/10 max-w-3xl w-full max-h-[90vh] overflow-auto scroll-container">
+      <div class="sticky top-0 bg-gradient-to-b from-[#1a1a2e] to-transparent p-6 pb-4 flex items-center justify-between border-b border-white/10">
+       <h2 class="font-display font-bold text-2xl flex items-center gap-3"><span>📊</span> Your Scores</h2><button id="close-scores" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 transition-all flex items-center justify-center"> ✕ </button>
+      </div>
+      <div class="p-6"><!-- Overall Score Card -->
+       <div class="mb-6 p-6 rounded-xl bg-gradient-to-br from-indigo-500/20 to-purple-600/20 border border-indigo-400/30">
+        <div class="flex items-center justify-between mb-4">
+         <div>
+          <p class="text-sm text-indigo-300 mb-1">Overall Progress</p>
+          <h3 class="font-display font-bold text-4xl" id="modal-overall-score">0%</h3>
+         </div>
+         <div class="w-24 h-24 rounded-full bg-white/10 flex items-center justify-center">
+          <div class="text-4xl" id="overall-emoji">
+           🎯
+          </div>
+         </div>
+        </div>
+        <div class="h-3 bg-white/10 rounded-full overflow-hidden">
+         <div id="modal-progress-bar" class="h-full bg-gradient-to-r from-green-400 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <p class="text-xs text-gray-400 mt-2" id="overall-message">Complete all activities to reach 100%</p>
+       </div><!-- Individual Week Scores -->
+       <div class="space-y-3">
+        <h4 class="font-display font-semibold text-lg mb-3">Activity Breakdown</h4><!-- Week 1 -->
+        <div class="bg-white/5 rounded-xl p-4 border border-white/10">
+         <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-3">
+           <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center text-lg">
+            🔀
+           </div>
+           <div>
+            <p class="font-semibold">Week 1: Text Structure</p>
+            <p class="text-xs text-gray-400">Venn Diagram + Transitions</p>
+           </div>
+          </div><span class="text-lg font-bold text-pink-400" id="score-week-1">0%</span>
+         </div>
+         <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-pink-400 to-rose-500 rounded-full transition-all" id="bar-week-1" style="width: 0%"></div>
+         </div>
+        </div><!-- Week 2 -->
+        <div class="bg-white/5 rounded-xl p-4 border border-white/10">
+         <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-3">
+           <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-lg">
+            🔍
+           </div>
+           <div>
+            <p class="font-semibold">Week 2: Critical Comprehension</p>
+            <p class="text-xs text-gray-400">15 Detective Clues</p>
+           </div>
+          </div><span class="text-lg font-bold text-amber-400" id="score-week-2">0%</span>
+         </div>
+         <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full transition-all" id="bar-week-2" style="width: 0%"></div>
+         </div>
+        </div><!-- Week 3 -->
+        <div class="bg-white/5 rounded-xl p-4 border border-white/10">
+         <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-3">
+           <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-lg">
+            📊
+           </div>
+           <div>
+            <p class="font-semibold">Week 3: Non-Linear Texts</p>
+            <p class="text-xs text-gray-400">15 Data Items Visualization</p>
+           </div>
+          </div><span class="text-lg font-bold text-emerald-400" id="score-week-3">0%</span>
+         </div>
+         <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all" id="bar-week-3" style="width: 0%"></div>
+         </div>
+        </div><!-- Week 4 -->
+        <div class="bg-white/5 rounded-xl p-4 border border-white/10">
+         <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-3">
+           <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center text-lg">
+            📰
+           </div>
+           <div>
+            <p class="font-semibold">Week 4: Journalistic Q-P-S</p>
+            <p class="text-xs text-gray-400">Quote, Paraphrase, Summarize</p>
+           </div>
+          </div><span class="text-lg font-bold text-blue-400" id="score-week-4">0%</span>
+         </div>
+         <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-blue-400 to-cyan-500 rounded-full transition-all" id="bar-week-4" style="width: 0%"></div>
+         </div>
+        </div><!-- Week 5 -->
+        <div class="bg-white/5 rounded-xl p-4 border border-white/10">
+         <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-3">
+           <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center text-lg">
+            🎯
+           </div>
+           <div>
+            <p class="font-semibold">Week 5: Propaganda</p>
+            <p class="text-xs text-gray-400">15 Ad Scenarios + Verification</p>
+           </div>
+          </div><span class="text-lg font-bold text-red-400" id="score-week-5">0%</span>
+         </div>
+         <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-red-400 to-rose-500 rounded-full transition-all" id="bar-week-5" style="width: 0%"></div>
+         </div>
+        </div><!-- Week 6 -->
+        <div class="bg-white/5 rounded-xl p-4 border border-white/10">
+         <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-3">
+           <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-lg">
+            🔺
+           </div>
+           <div>
+            <p class="font-semibold">Week 6: Inverted Pyramid</p>
+            <p class="text-xs text-gray-400">Sentence Ordering Puzzle</p>
+           </div>
+          </div><span class="text-lg font-bold text-violet-400" id="score-week-6">0%</span>
+         </div>
+         <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-violet-400 to-purple-500 rounded-full transition-all" id="bar-week-6" style="width: 0%"></div>
+         </div>
+        </div><!-- Week 7 -->
+        <div class="bg-white/5 rounded-xl p-4 border border-white/10">
+         <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-3">
+           <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-fuchsia-500 to-pink-600 flex items-center justify-center text-lg">
+            ✏️
+           </div>
+           <div>
+            <p class="font-semibold">Week 7: Publishing &amp; Revision</p>
+            <p class="text-xs text-gray-400">Error Detection + Editing</p>
+           </div>
+          </div><span class="text-lg font-bold text-fuchsia-400" id="score-week-7">0%</span>
+         </div>
+         <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-fuchsia-400 to-pink-500 rounded-full transition-all" id="bar-week-7" style="width: 0%"></div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </main>
+  </div>
+  <script>
+    // Configuration
+    const defaultConfig = {
+      main_title: 'Interactive Learning Hub',
+      subtitle: '7-Week Digital Skills Journey',
+      background_color: '#1a1a2e',
+      accent_color: '#6366f1',
+      text_color: '#ffffff',
+      font_family: 'DM Sans'
+    };
+
+    let config = { ...defaultConfig };
+    let currentWeek = null;
+    let weekProgress = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 };
+
+    // Activity Data
+    const activities = {
+      1: {
+        title: 'Text Structure: Drag-and-Drop Battle',
+        color: 'pink',
+        gradient: 'from-pink-500 to-rose-600',
+        snippets: [
+          { text: 'Both genres use elaborate choreography in performances', category: 'both' },
+          { text: 'K-Pop agencies use systematic trainee programs lasting years', category: 'kpop' },
+          { text: 'OPM artists often write their own songs independently', category: 'opm' },
+          { text: 'Both have passionate, dedicated fan communities', category: 'both' },
+          { text: 'K-Pop emphasizes synchronized group performances', category: 'kpop' },
+          { text: 'OPM focuses more on lyrical storytelling and emotion', category: 'opm' },
+          { text: 'Both genres have evolved with digital streaming platforms', category: 'both' },
+          { text: 'K-Pop has a global marketing strategy from debut', category: 'kpop' },
+          { text: 'OPM often features local languages and cultural themes', category: 'opm' },
+          { text: 'Both use social media for fan engagement', category: 'both' }
+        ],
+        transitions: [
+          { sentence: 'K-Pop emphasizes visual aesthetics, ___ OPM prioritizes lyrical depth.', answer: 'whereas', options: ['whereas', 'similarly', 'therefore'] },
+          { sentence: 'Both genres have dedicated fanbases; ___, they both use social media for engagement.', answer: 'similarly', options: ['however', 'similarly', 'conversely'] },
+          { sentence: 'K-Pop uses synchronized choreography. ___, OPM performances are more varied.', answer: 'Conversely', options: ['Conversely', 'Similarly', 'Therefore'] }
+        ]
+      },
+      2: {
+        title: 'Critical Comprehension: Digital Detective',
+        color: 'amber',
+        gradient: 'from-amber-500 to-orange-600',
+        mystery: {
+          text: `The process begins when the cell's DNA replicates during interphase. During mitosis, the chromosomes condense and align at the cell's equator. The sister chromatids then separate during anaphase. Finally, cytokinesis divides the cytoplasm, resulting in two daughter cells.`,
+          clues: [
+            {
+              question: "The author uses technical jargon like 'mitosis' and 'cytokinesis.' Who is the likely audience?",
+              options: [
+                { text: 'A) Kindergartners', correct: false, hint: 'Think about who would understand these scientific terms...' },
+                { text: 'B) Biology students or medical professionals', correct: true }
+              ]
+            },
+            {
+              question: "What is the author's primary purpose in this text?",
+              options: [
+                { text: 'A) To entertain readers with a story', correct: false, hint: 'Look at the structure - is it narrative or informational?' },
+                { text: 'B) To explain a biological process', correct: true }
+              ]
+            },
+            {
+              question: "What text structure is being used?",
+              options: [
+                { text: 'A) Compare and Contrast', correct: false, hint: 'Notice the sequence words: "begins," "then," "finally"' },
+                { text: 'B) Sequential/Process', correct: true }
+              ]
+            },
+            {
+              question: "The word 'chromosomes' appears without definition. What does this tell you about the audience?",
+              options: [
+                { text: 'A) They are assumed to have prior knowledge', correct: true },
+                { text: 'B) The author forgot to define it', correct: false, hint: 'Consider whether the omission is intentional...' }
+              ]
+            },
+            {
+              question: "What is the tone of this passage?",
+              options: [
+                { text: 'A) Casual and conversational', correct: false, hint: 'Look at the formal vocabulary and sentence structure...' },
+                { text: 'B) Formal and academic', correct: true }
+              ]
+            },
+            {
+              question: "Which organizational pattern is most evident?",
+              options: [
+                { text: 'A) Chronological/Sequential', correct: true },
+                { text: 'B) Cause and Effect', correct: false, hint: 'Notice the time-based progression: "begins," "during," "then," "finally"' }
+              ]
+            },
+            {
+              question: "Why does the author use passive voice ('the chromosomes condense')?",
+              options: [
+                { text: 'A) To maintain scientific objectivity', correct: true },
+                { text: 'B) It is poor writing', correct: false, hint: 'In scientific writing, passive voice emphasizes the process over the agent...' }
+              ]
+            },
+            {
+              question: "What type of text is this most likely from?",
+              options: [
+                { text: 'A) A magazine article', correct: false, hint: 'Consider the technical language and formal structure...' },
+                { text: 'B) A textbook or academic paper', correct: true }
+              ]
+            },
+            {
+              question: "The text describes phases in order. This suggests the author wants readers to:",
+              options: [
+                { text: 'A) Understand the sequence of events', correct: true },
+                { text: 'B) Compare different types of cell division', correct: false, hint: 'Only one process is being described, step by step...' }
+              ]
+            },
+            {
+              question: "The lack of rhetorical questions or personal pronouns indicates:",
+              options: [
+                { text: 'A) Objective, informative writing', correct: true },
+                { text: 'B) Persuasive writing', correct: false, hint: 'Persuasive texts typically engage the reader directly...' }
+              ]
+            },
+            {
+              question: "What can you infer about the author's expertise?",
+              options: [
+                { text: 'A) They are knowledgeable in cell biology', correct: true },
+                { text: 'B) They are learning about the topic', correct: false, hint: 'The confident use of terminology suggests expertise...' }
+              ]
+            },
+            {
+              question: "The phrase 'resulting in' shows what type of relationship?",
+              options: [
+                { text: 'A) Cause and effect', correct: true },
+                { text: 'B) Comparison', correct: false, hint: '"Resulting in" indicates one thing leads to another...' }
+              ]
+            },
+            {
+              question: "Why are terms like 'interphase' and 'anaphase' not simplified?",
+              options: [
+                { text: 'A) The audience expects precise scientific terminology', correct: true },
+                { text: 'B) The author wants to confuse readers', correct: false, hint: 'Scientific accuracy requires specific terms...' }
+              ]
+            },
+            {
+              question: "What reading strategy would best help comprehend this text?",
+              options: [
+                { text: 'A) Visualizing the process step-by-step', correct: true },
+                { text: 'B) Reading quickly for main ideas only', correct: false, hint: 'Sequential processes require careful tracking of each step...' }
+              ]
+            },
+            {
+              question: "The overall structure of this passage is best described as:",
+              options: [
+                { text: 'A) Problem-Solution', correct: false, hint: 'No problem is being addressed or solved...' },
+                { text: 'B) Process Description', correct: true }
+              ]
+            }
+          ]
+        }
+      },
+      3: {
+        title: 'Non-Linear Texts: Infographic Builder',
+        color: 'emerald',
+        gradient: 'from-emerald-500 to-teal-600',
+        data: {
+          title: 'Daily Screen Time Habits',
+          items: [
+            { activity: 'Social Media', hours: 3.5, icon: '    ' },
+            { activity: 'Gaming', hours: 2.0, icon: '🎮' },
+            { activity: 'Streaming', hours: 2.5, icon: '📺' },
+            { activity: 'Work/Study', hours: 4.0, icon: '💻' },
+            { activity: 'News/Reading', hours: 1.0, icon: '   ' },
+            { activity: 'Shopping', hours: 0.5, icon: '🛒' },
+            { activity: 'Video Calls', hours: 1.5, icon: '📞' },
+            { activity: 'Email', hours: 1.0, icon: '📧' },
+            { activity: 'Music Streaming', hours: 2.0, icon: '🎵' },
+            { activity: 'Photography', hours: 0.5, icon: '📷' },
+            { activity: 'Fitness Apps', hours: 0.5, icon: '   ' },
+            { activity: 'Navigation/Maps', hours: 0.5, icon: '🗺️' },
+            { activity: 'Banking', hours: 0.25, icon: '🏦' },
+            { activity: 'Weather', hours: 0.25, icon: '🌤️' },
+            { activity: 'Food Delivery', hours: 0.5, icon: '🍔' }
+          ]
+        }
+      },
+      4: {
+        title: 'Journalistic Q-P-S: Newsroom Simulator',
+        color: 'blue',
+        gradient: 'from-blue-500 to-cyan-600',
+        pressConference: {
+          speaker: 'Mayor Santos',
+          topic: 'New Public Transportation Initiative',
+          statements: [
+            "We're investing 500 million pesos into modernizing our bus fleet with electric vehicles.",
+            "The implementation will reduce carbon emissions by 40% within five years.",
+            "This project creates approximately 2,000 new jobs in the transportation sector.",
+            "Citizens can expect to see the first electric buses on Route 1 by January next year."
+          ]
+        }
+      },
+      5: {
+        title: 'Propaganda: Ad-Buster Challenge',
+        color: 'red',
+        gradient: 'from-red-500 to-rose-600',
+        ads: [
+          { 
+            scenario: 'A politician eating at a roadside stall, chatting with vendors',
+            technique: 'Plain Folks',
+            explanation: 'Shows the politician as "just like us" - an ordinary person'
+          },
+          { 
+            scenario: '"9 out of 10 Filipinos choose this brand!"',
+            technique: 'Bandwagon',
+            explanation: 'Appeals to the desire to be part of the majority'
+          },
+          { 
+            scenario: '"Without this security system, your family is at risk!"',
+            technique: 'Fear Appeal',
+            explanation: 'Uses fear to motivate action or purchase'
+          },
+          { 
+            scenario: 'A famous actress says "I use this whitening soap every day!"',
+            technique: 'Testimonial',
+            explanation: 'Uses celebrity endorsement to promote credibility'
+          },
+          { 
+            scenario: '"This energy drink gives you UNLIMITED POWER!"',
+            technique: 'Glittering Generalities',
+            explanation: 'Uses vague, positive words without concrete evidence'
+          },
+          { 
+            scenario: 'An ad shows beautiful people smiling while using the product',
+            technique: 'Transfer',
+            explanation: 'Transfers positive feelings from attractive images to the product'
+          },
+          { 
+            scenario: '"Join millions of successful entrepreneurs using our app!"',
+            technique: 'Bandwagon',
+            explanation: 'Suggests everyone successful is already using it'
+          },
+          { 
+            scenario: 'A doctor in a white coat recommends a vitamin supplement',
+            technique: 'Testimonial',
+            explanation: 'Uses authority figure to create trust and credibility'
+          },
+          { 
+            scenario: '"Don\'t be left behind in the digital age - upgrade now!"',
+            technique: 'Fear Appeal',
+            explanation: 'Creates anxiety about missing out or falling behind'
+          },
+          { 
+            scenario: 'A candidate wearing casual clothes plays basketball with locals',
+            technique: 'Plain Folks',
+            explanation: 'Portrays the candidate as relatable and down-to-earth'
+          },
+          { 
+            scenario: '"Experience the ultimate freedom and happiness!"',
+            technique: 'Glittering Generalities',
+            explanation: 'Uses emotionally appealing but vague concepts'
+          },
+          { 
+            scenario: 'An ad features a Filipino flag and patriotic music',
+            technique: 'Transfer',
+            explanation: 'Associates the product with national pride and patriotism'
+          },
+          { 
+            scenario: '"Everyone at school is already using this app!"',
+            technique: 'Bandwagon',
+            explanation: 'Pressures you to join because peers are doing it'
+          },
+          { 
+            scenario: '"Thieves target homes without alarm systems first"',
+            technique: 'Fear Appeal',
+            explanation: 'Creates fear of being victimized to drive sales'
+          },
+          { 
+            scenario: 'An Olympic athlete endorses sports shoes in a commercial',
+            technique: 'Testimonial',
+            explanation: 'Uses expert/celebrity status to influence buyers'
+          }
+        ]
+      },
+      6: {
+        title: 'Inverted Pyramid: Digital Puzzle',
+        color: 'violet',
+        gradient: 'from-violet-500 to-purple-600',
+        sentences: [
+          { id: 'a', text: 'The Azkals won 3-1 against Vietnam in the AFF Championship finals.', importance: 1, label: 'LEAD - Most Important' },
+          { id: 'b', text: 'Team captain Phil Younghusband scored two goals in the second half.', importance: 2, label: 'BODY - Supporting Details' },
+          { id: 'c', text: 'Coach Thomas Dooley praised the team\'s defensive strategy.', importance: 3, label: 'BODY - Quotes & Context' },
+          { id: 'd', text: 'Over 50,000 fans filled the Philippine Arena for the historic match.', importance: 4, label: 'BODY - Additional Info' },
+          { id: 'e', text: 'The stadium was built in 2014 and holds the Guinness record for largest indoor arena.', importance: 5, label: 'TAIL - Background Info' }
+        ]
+      },
+      7: {
+        title: 'Publishing & Revision: Peer Review 2.0',
+        color: 'fuchsia',
+        gradient: 'from-fuchsia-500 to-pink-600',
+        sampleText: `The importanse of social media in modern comunication cannot be understated. Many people uses these platforms daily to connect with freinds and family. However, their are concerns about privacy and mental health affects. Students should learn to use these tools responsably while being aware of potential risks.`,
+        errors: [
+          { wrong: 'importanse', correct: 'importance', type: 'spelling' },
+          { wrong: 'comunication', correct: 'communication', type: 'spelling' },
+          { wrong: 'uses', correct: 'use', type: 'grammar' },
+          { wrong: 'freinds', correct: 'friends', type: 'spelling' },
+          { wrong: 'their', correct: 'there', type: 'grammar' },
+          { wrong: 'affects', correct: 'effects', type: 'word choice' },
+          { wrong: 'responsably', correct: 'responsibly', type: 'spelling' }
+        ]
+      }
+    };
+
+    // SDK Initialization
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (newConfig) => {
+          config = { ...config, ...newConfig };
+          updateUI();
+        },
+        mapToCapabilities: (cfg) => ({
+          recolorables: [
+            {
+              get: () => cfg.background_color || defaultConfig.background_color,
+              set: (value) => {
+                cfg.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => cfg.accent_color || defaultConfig.accent_color,
+              set: (value) => {
+                cfg.accent_color = value;
+                window.elementSdk.setConfig({ accent_color: value });
+              }
+            },
+            {
+              get: () => cfg.text_color || defaultConfig.text_color,
+              set: (value) => {
+                cfg.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => cfg.font_family || defaultConfig.font_family,
+            set: (value) => {
+              cfg.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ['main_title', cfg.main_title || defaultConfig.main_title],
+          ['subtitle', cfg.subtitle || defaultConfig.subtitle]
+        ])
+      });
+    }
+
+    function updateUI() {
+      const mainTitle = document.getElementById('main-title');
+      const subtitle = document.getElementById('subtitle');
+      
+      if (mainTitle) mainTitle.textContent = config.main_title || defaultConfig.main_title;
+      if (subtitle) subtitle.textContent = config.subtitle || defaultConfig.subtitle;
+      
+      document.body.style.fontFamily = `${config.font_family || defaultConfig.font_family}, sans-serif`;
+    }
+
+    function updateProgress() {
+      const total = Object.values(weekProgress).reduce((a, b) => a + b, 0);
+      const percentage = Math.round((total / 350) * 100);
+      document.getElementById('total-progress').style.width = `${percentage}%`;
+      document.getElementById('progress-text').textContent = `${Math.round(total)}/350`;
+      
+      // Update modal if visible
+      updateScoresModal();
+    }
+
+    function updateScoresModal() {
+      const total = Object.values(weekProgress).reduce((a, b) => a + b, 0);
+      const percentage = Math.round((total / 350) * 100);
+      
+      // Update overall score
+      document.getElementById('modal-overall-score').textContent = `${Math.round(total)}/350`;
+      document.getElementById('modal-progress-bar').style.width = `${percentage}%`;
+      
+      // Update emoji based on score
+      const emojiEl = document.getElementById('overall-emoji');
+      const messageEl = document.getElementById('overall-message');
+      if (percentage === 100) {
+        emojiEl.textContent = '🏆';
+        messageEl.textContent = 'Perfect! You\'ve mastered all activities!';
+      } else if (percentage >= 75) {
+        emojiEl.textContent = '⭐';
+        messageEl.textContent = 'Excellent progress! Keep going!';
+      } else if (percentage >= 50) {
+        emojiEl.textContent = '💪';
+        messageEl.textContent = 'Great work! You\'re halfway there!';
+      } else if (percentage >= 25) {
+        emojiEl.textContent = '🎯';
+        messageEl.textContent = 'Good start! Continue your learning journey!';
+      } else {
+        emojiEl.textContent = '🚀';
+        messageEl.textContent = 'Begin your adventure in digital literacy!';
+      }
+      
+      // Update individual week scores
+      for (let i = 1; i <= 7; i++) {
+        const score = Math.round(weekProgress[i] || 0);
+        document.getElementById(`score-week-${i}`).textContent = `${score}/50`;
+        document.getElementById(`bar-week-${i}`).style.width = `${(score / 50) * 100}%`;
+      }
+    }
+
+    function showScoresModal() {
+      updateScoresModal();
+      document.getElementById('scores-modal').classList.remove('hidden');
+    }
+
+    function hideScoresModal() {
+      document.getElementById('scores-modal').classList.add('hidden');
+    }
+
+    function showHome() {
+      document.getElementById('home-view').classList.remove('hidden');
+      document.getElementById('activity-view').classList.add('hidden');
+      currentWeek = null;
+    }
+
+    function showActivity(week) {
+      currentWeek = week;
+      document.getElementById('home-view').classList.add('hidden');
+      const activityView = document.getElementById('activity-view');
+      activityView.classList.remove('hidden');
+      
+      const activity = activities[week];
+      
+      // Render instructions
+      renderInstructions(activity);
+      
+      // Render activity content
+      const activityContent = document.getElementById('activity-content');
+      activityContent.innerHTML = '';
+      
+      switch(week) {
+        case 1: renderWeek1(activity); break;
+        case 2: renderWeek2(activity); break;
+        case 3: renderWeek3(activity); break;
+        case 4: renderWeek4(activity); break;
+        case 5: renderWeek5(activity); break;
+        case 6: renderWeek6(activity); break;
+        case 7: renderWeek7(activity); break;
+      }
+      
+      // Setup toggle instructions button
+      setupInstructionsToggle();
+    }
+    
+    function renderInstructions(activity) {
+      const instructionsContent = document.getElementById('instructions-content');
+      const inst = activity.instructions;
+      
+      instructionsContent.innerHTML = `
+        <div class="bg-white/5 rounded-lg p-4 mb-3">
+          <h4 class="font-semibold text-indigo-300 mb-2">🎯 Objective</h4>
+          <p class="text-sm">${inst.objective}</p>
+        </div>
+        
+        <div class="bg-white/5 rounded-lg p-4 mb-3">
+          <h4 class="font-semibold text-indigo-300 mb-2">📋 Steps</h4>
+          <ol class="text-sm space-y-1 list-decimal list-inside">
+            ${inst.steps.map(step => `<li class="ml-2">${step}</li>`).join('')}
+          </ol>
+        </div>
+        
+        <div class="bg-white/5 rounded-lg p-4 mb-3">
+          <h4 class="font-semibold text-indigo-300 mb-2">💡 Tips</h4>
+          <ul class="text-sm space-y-1">
+            ${inst.tips.map(tip => `<li>${tip}</li>`).join('')}
+          </ul>
+        </div>
+        
+        <div class="bg-indigo-500/20 border border-indigo-400/30 rounded-lg p-3">
+          <h4 class="font-semibold text-indigo-300 mb-1 text-sm">📊 Scoring</h4>
+          <p class="text-sm">${inst.scoring}</p>
+        </div>
+      `;
+    }
+    
+    function setupInstructionsToggle() {
+      const toggleBtn = document.getElementById('toggle-instructions');
+      const instructionsPanel = document.getElementById('instructions-panel');
+      const instructionsContent = document.getElementById('instructions-content');
+      
+      toggleBtn.addEventListener('click', () => {
+        if (instructionsContent.style.display === 'none') {
+          instructionsContent.style.display = 'block';
+          toggleBtn.textContent = 'Hide';
+        } else {
+          instructionsContent.style.display = 'none';
+          toggleBtn.textContent = 'Show';
+        }
+      });
+    }
+
+    // Week 1: Drag and Drop Venn Diagram
+    function renderWeek1(activity) {
+      const container = document.getElementById('activity-content');
+      container.innerHTML = `
+        <div class="mb-6">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br ${activity.gradient} flex items-center justify-center text-2xl">🔀</div>
+            <div>
+              <h2 class="font-display font-bold text-2xl">${activity.title}</h2>
+              <p class="text-gray-400">Drag snippets to the correct section of the Venn diagram</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="grid lg:grid-cols-2 gap-6">
+          <!-- Snippets Pool -->
+          <div class="card-gradient rounded-2xl p-6 border border-white/10">
+            <h3 class="font-display font-semibold text-lg mb-4 flex items-center gap-2">
+              <span>📋</span> Text Snippets
+            </h3>
+            <div id="snippets-pool" class="space-y-3 min-h-[200px]">
+              ${activity.snippets.map((s, i) => `
+                <div class="drag-item bg-white/10 rounded-lg p-3 text-sm border border-white/20 hover:border-pink-400/50 transition-all" 
+                     draggable="true" 
+                     data-category="${s.category}"
+                     data-index="${i}">
+                  ${s.text}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          
+          <!-- Venn Diagram -->
+          <div class="card-gradient rounded-2xl p-6 border border-white/10">
+            <h3 class="font-display font-semibold text-lg mb-4 flex items-center gap-2">
+              <span>⭕</span> Venn Diagram
+            </h3>
+            <div class="relative h-[400px]">
+              <!-- K-Pop Circle -->
+              <div id="drop-kpop" class="drop-zone absolute left-0 top-1/2 -translate-y-1/2 w-48 h-48 rounded-full border-4 border-pink-400/50 bg-pink-500/10 flex flex-col items-center justify-center p-4 overflow-auto scroll-container">
+                <span class="font-display font-bold text-pink-300 mb-2 sticky top-0">K-Pop</span>
+                <div class="dropped-items space-y-2 text-xs"></div>
+              </div>
+              
+              <!-- Both Circle (Center) -->
+              <div id="drop-both" class="drop-zone absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 rounded-full border-4 border-purple-400/50 bg-purple-500/20 flex flex-col items-center justify-center p-3 overflow-auto scroll-container z-10">
+                <span class="font-display font-bold text-purple-300 mb-2 sticky top-0">Both</span>
+                <div class="dropped-items space-y-1 text-xs"></div>
+              </div>
+              
+              <!-- OPM Circle -->
+              <div id="drop-opm" class="drop-zone absolute right-0 top-1/2 -translate-y-1/2 w-48 h-48 rounded-full border-4 border-amber-400/50 bg-amber-500/10 flex flex-col items-center justify-center p-4 overflow-auto scroll-container">
+                <span class="font-display font-bold text-amber-300 mb-2 sticky top-0">OPM</span>
+                <div class="dropped-items space-y-2 text-xs"></div>
+              </div>
+            </div>
+            
+            <div class="mt-4 flex items-center justify-between">
+              <div id="venn-score" class="text-sm text-gray-400">Score: <span class="text-pink-400 font-bold">0</span>/10</div>
+              <button id="check-venn" class="px-4 py-2 bg-gradient-to-r ${activity.gradient} rounded-lg text-sm font-medium hover:opacity-90 transition-all">
+                Check Answers
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Transition Quiz -->
+        <div class="mt-6 card-gradient rounded-2xl p-6 border border-white/10">
+          <h3 class="font-display font-semibold text-lg mb-4 flex items-center gap-2">
+            <span>🔗</span> Transition Devices Quiz
+          </h3>
+          <div id="transitions-quiz" class="space-y-4">
+            ${activity.transitions.map((t, i) => `
+              <div class="bg-white/5 rounded-lg p-4">
+                <p class="mb-3">${t.sentence.replace('___', `<select class="transition-select bg-white/10 border border-white/20 rounded px-2 py-1 text-pink-300" data-answer="${t.answer}" data-index="${i}">
+                  <option value="">Select...</option>
+                  ${t.options.map(o => `<option value="${o}">${o}</option>`).join('')}
+                </select>`)}</p>
+              </div>
+            `).join('')}
+          </div>
+          <button id="check-transitions" class="mt-4 px-4 py-2 bg-gradient-to-r ${activity.gradient} rounded-lg text-sm font-medium hover:opacity-90 transition-all">
+            Check Transitions
+          </button>
+        </div>
+      `;
+      
+      setupDragAndDrop();
+      setupWeek1Events();
+    }
+
+    function setupDragAndDrop() {
+      const dragItems = document.querySelectorAll('.drag-item');
+      const dropZones = document.querySelectorAll('.drop-zone');
+      
+      dragItems.forEach(item => {
+        item.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/plain', JSON.stringify({
+            category: item.dataset.category,
+            text: item.textContent.trim(),
+            index: item.dataset.index
+          }));
+          item.classList.add('dragging');
+        });
+        
+        item.addEventListener('dragend', () => {
+          item.classList.remove('dragging');
+        });
+      });
+      
+      dropZones.forEach(zone => {
+        zone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          zone.classList.add('drag-over');
+        });
+        
+        zone.addEventListener('dragleave', () => {
+          zone.classList.remove('drag-over');
+        });
+        
+        zone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          zone.classList.remove('drag-over');
+          
+          const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+          const droppedContainer = zone.querySelector('.dropped-items');
+          
+          const newItem = document.createElement('div');
+          newItem.className = 'bg-white/20 rounded px-2 py-1';
+          newItem.textContent = data.text.substring(0, 30) + '...';
+          newItem.dataset.category = data.category;
+          newItem.dataset.targetZone = zone.id.replace('drop-', '');
+          droppedContainer.appendChild(newItem);
+          
+          const originalItem = document.querySelector(`.drag-item[data-index="${data.index}"]`);
+          if (originalItem) originalItem.remove();
+        });
+      });
+    }
+
+    function setupWeek1Events() {
+      document.getElementById('check-venn').addEventListener('click', () => {
+        let score = 0;
+        document.querySelectorAll('.dropped-items > div').forEach(item => {
+          if (item.dataset.category === item.dataset.targetZone) {
+            item.classList.add('border', 'border-green-400');
+            score++;
+          } else {
+            item.classList.add('border', 'border-red-400');
+          }
+        });
+        document.querySelector('#venn-score span').textContent = score;
+        weekProgress[1] = Math.round((score / 10) * 25);
+        updateProgress();
+      });
+      
+      document.getElementById('check-transitions').addEventListener('click', () => {
+        let correct = 0;
+        document.querySelectorAll('.transition-select').forEach(select => {
+          if (select.value === select.dataset.answer) {
+            select.classList.remove('border-red-400');
+            select.classList.add('border-green-400', 'bg-green-500/20');
+            correct++;
+          } else {
+            select.classList.remove('border-green-400');
+            select.classList.add('border-red-400', 'bg-red-500/20');
+          }
+        });
+        weekProgress[1] = Math.round((weekProgress[1] || 0) + (correct / 3) * 25);
+        updateProgress();
+      });
+    }
+
+    // Week 2: Choose Your Own Adventure
+    function renderWeek2(activity) {
+      const container = document.getElementById('activity-content');
+      container.innerHTML = `
+        <div class="mb-6">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br ${activity.gradient} flex items-center justify-center text-2xl">🔍</div>
+            <div>
+              <h2 class="font-display font-bold text-2xl">${activity.title}</h2>
+              <p class="text-gray-400">Analyze the mystery text and solve the clues</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="grid lg:grid-cols-2 gap-6">
+          <!-- Mystery Text -->
+          <div class="card-gradient rounded-2xl p-6 border border-white/10">
+            <h3 class="font-display font-semibold text-lg mb-4 flex items-center gap-2">
+              <span>📜</span> Mystery Text
+            </h3>
+            <div class="bg-white/5 rounded-lg p-4 text-gray-300 leading-relaxed border-l-4 border-amber-400">
+              ${activity.mystery.text}
+            </div>
+            <div class="mt-4 flex gap-2 flex-wrap">
+              <span class="px-3 py-1 bg-amber-500/20 text-amber-300 rounded-full text-xs">Scientific</span>
+              <span class="px-3 py-1 bg-amber-500/20 text-amber-300 rounded-full text-xs">Process Description</span>
+              <span class="px-3 py-1 bg-amber-500/20 text-amber-300 rounded-full text-xs">Cell Biology</span>
+            </div>
+          </div>
+          
+          <!-- Adventure Panel -->
+          <div class="card-gradient rounded-2xl p-6 border border-white/10">
+            <h3 class="font-display font-semibold text-lg mb-4 flex items-center gap-2">
+              <span>🎯</span> Detective Challenge
+            </h3>
+            <div id="adventure-panel">
+              <!-- Clues rendered here -->
+            </div>
+            <div id="adventure-progress" class="mt-4">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-sm text-gray-400">Progress:</span>
+                <div class="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
+                  <div id="clue-progress" class="h-full bg-gradient-to-r ${activity.gradient} transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      renderClue(0);
+    }
+
+    let currentClue = 0;
+    function renderClue(index) {
+      const clues = activities[2].mystery.clues;
+      if (index >= clues.length) {
+        document.getElementById('adventure-panel').innerHTML = `
+          <div class="text-center py-8">
+            <div class="text-6xl mb-4">🎉</div>
+            <h4 class="font-display font-bold text-xl text-green-400 mb-2">Case Solved!</h4>
+            <p class="text-gray-400">You've successfully analyzed the mystery text!</p>
+          </div>
+        `;
+        weekProgress[2] = 50;
+        updateProgress();
+        return;
+      }
+      
+      const clue = clues[index];
+      document.getElementById('adventure-panel').innerHTML = `
+        <div class="mb-4">
+          <span class="px-2 py-1 bg-amber-500/20 text-amber-300 text-xs rounded-full">Clue ${index + 1} of ${clues.length}</span>
+        </div>
+        <p class="text-lg mb-6">${clue.question}</p>
+        <div class="space-y-3">
+          ${clue.options.map((opt, i) => `
+            <button class="clue-option w-full text-left p-4 bg-white/5 hover:bg-white/10 rounded-lg border border-white/10 hover:border-amber-400/50 transition-all" 
+                    data-correct="${opt.correct}" 
+                    data-hint="${opt.hint || ''}">
+              ${opt.text}
+            </button>
+          `).join('')}
+        </div>
+        <div id="hint-box" class="hidden mt-4 p-4 bg-amber-500/10 rounded-lg border border-amber-400/30">
+          <p class="text-amber-300 text-sm"></p>
+        </div>
+      `;
+      
+      document.querySelectorAll('.clue-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.correct === 'true') {
+            btn.classList.add('bg-green-500/20', 'border-green-400');
+            currentClue++;
+            weekProgress[2] = Math.round((currentClue / clues.length) * 50);
+            updateProgress();
+            document.getElementById('clue-progress').style.width = `${(currentClue / clues.length) * 100}%`;
+            setTimeout(() => renderClue(currentClue), 1000);
+          } else {
+            btn.classList.add('bg-red-500/20', 'border-red-400');
+            const hintBox = document.getElementById('hint-box');
+            hintBox.classList.remove('hidden');
+            hintBox.querySelector('p').textContent = '💡 Hint: ' + btn.dataset.hint;
+          }
+        });
+      });
+    }
+
+    // Week 3: Infographic Builder
+    function renderWeek3(activity) {
+      const container = document.getElementById('activity-content');
+      const maxHours = Math.max(...activity.data.items.map(i => i.hours));
+      
+      container.innerHTML = `
+        <div class="mb-6">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br ${activity.gradient} flex items-center justify-center text-2xl">📊</div>
+            <div>
+              <h2 class="font-display font-bold text-2xl">${activity.title}</h2>
+              <p class="text-gray-400">Transform raw data into visual representations</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="grid lg:grid-cols-2 gap-6">
+          <!-- Raw Data -->
+          <div class="card-gradient rounded-2xl p-6 border border-white/10">
+            <h3 class="font-display font-semibold text-lg mb-4 flex items-center gap-2">
+              <span>📋</span> Raw Data: ${activity.data.title}
+            </h3>
+            <table class="w-full">
+              <thead>
+                <tr class="text-left text-gray-400 text-sm">
+                  <th class="pb-3">Activity</th>
+                  <th class="pb-3">Hours/Day</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${activity.data.items.map(item => `
+                  <tr class="border-t border-white/10">
+                    <td class="py-3 flex items-center gap-2">
+                      <span class="text-xl">${item.icon}</span>
+                      ${item.activity}
+                    </td>
+                    <td class="py-3 font-mono">${item.hours}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- Visualization Options -->
+          <div class="card-gradient rounded-2xl p-6 border border-white/10">
+            <h3 class="font-display font-semibold text-lg mb-4 flex items-center gap-2">
+              <span>🎨</span> Choose Visualization
+            </h3>
+            <div class="flex gap-2 mb-6">
+              <button class="viz-tab tab-active px-4 py-2 rounded-lg text-sm font-medium transition-all" data-viz="bar">Bar Chart</button>
+              <button class="viz-tab px-4 py-2 bg-white/10 rounded-lg text-sm font-medium hover:bg-white/20 transition-all" data-viz="pie">Pie Chart</button>
+              <button class="viz-tab px-4 py-2 bg-white/10 rounded-lg text-sm font-medium hover:bg-white/20 transition-all" data-viz="table">Table</button>
+            </div>
+            
+            <div id="viz-container">
+              <!-- Bar Chart (Default) -->
+              <div class="space-y-4">
+                ${activity.data.items.map(item => `
+                  <div class="flex items-center gap-3">
+                    <span class="text-xl w-8">${item.icon}</span>
+                    <div class="flex-1">
+                      <div class="flex justify-between text-sm mb-1">
+                        <span>${item.activity}</span>
+                        <span class="text-emerald-300">${item.hours}h</span>
+                      </div>
+                      <div class="h-4 bg-white/10 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-1000" style="width: ${(item.hours / maxHours) * 100}%"></div>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            
+            <div class="mt-6 flex gap-2">
+              <button id="vote-btn" class="flex-1 px-4 py-3 bg-gradient-to-r ${activity.gradient} rounded-lg font-medium hover:opacity-90 transition-all flex items-center justify-center gap-2">
+                <span>  </span> Vote for Best Viz
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      setupWeek3Events(activity);
+    }
+
+    function setupWeek3Events(activity) {
+      const vizTabs = document.querySelectorAll('.viz-tab');
+      const vizContainer = document.getElementById('viz-container');
+      const maxHours = Math.max(...activity.data.items.map(i => i.hours));
+      const totalHours = activity.data.items.reduce((a, b) => a + b.hours, 0);
+      
+      vizTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          vizTabs.forEach(t => {
+            t.classList.remove('tab-active');
+            t.classList.add('bg-white/10');
+          });
+          tab.classList.add('tab-active');
+          tab.classList.remove('bg-white/10');
+          
+          const vizType = tab.dataset.viz;
+          
+          if (vizType === 'bar') {
+            vizContainer.innerHTML = `
+              <div class="space-y-4">
+                ${activity.data.items.map(item => `
+                  <div class="flex items-center gap-3">
+                    <span class="text-xl w-8">${item.icon}</span>
+                    <div class="flex-1">
+                      <div class="flex justify-between text-sm mb-1">
+                        <span>${item.activity}</span>
+                        <span class="text-emerald-300">${item.hours}h</span>
+                      </div>
+                      <div class="h-4 bg-white/10 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-1000" style="width: ${(item.hours / maxHours) * 100}%"></div>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `;
+          } else if (vizType === 'pie') {
+            let cumulativePercent = 0;
+            const colors = ['#f472b6', '#fbbf24', '#34d399', '#60a5fa', '#a78bfa'];
+            vizContainer.innerHTML = `
+              <div class="flex items-center justify-center gap-8">
+                <svg viewBox="0 0 100 100" class="w-40 h-40">
+                  ${activity.data.items.map((item, i) => {
+                    const percent = (item.hours / totalHours) * 100;
+                    const startAngle = cumulativePercent * 3.6;
+                    cumulativePercent += percent;
+                    const endAngle = cumulativePercent * 3.6;
+                    const largeArc = percent > 50 ? 1 : 0;
+                    const x1 = 50 + 40 * Math.cos((startAngle - 90) * Math.PI / 180);
+                    const y1 = 50 + 40 * Math.sin((startAngle - 90) * Math.PI / 180);
+                    const x2 = 50 + 40 * Math.cos((endAngle - 90) * Math.PI / 180);
+                    const y2 = 50 + 40 * Math.sin((endAngle - 90) * Math.PI / 180);
+                    return `<path d="M50,50 L${x1},${y1} A40,40 0 ${largeArc},1 ${x2},${y2} Z" fill="${colors[i]}" opacity="0.8"/>`;
+                  }).join('')}
+                </svg>
+                <div class="space-y-2">
+                  ${activity.data.items.map((item, i) => `
+                    <div class="flex items-center gap-2 text-sm">
+                      <div class="w-3 h-3 rounded-full" style="background: ${colors[i]}"></div>
+                      <span>${item.icon} ${item.activity}</span>
+                      <span class="text-gray-400">${Math.round((item.hours / totalHours) * 100)}%</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          } else {
+            vizContainer.innerHTML = `
+              <table class="w-full">
+                <thead>
+                  <tr class="text-left text-emerald-300 text-sm border-b border-emerald-400/30">
+                    <th class="pb-3">Activity</th>
+                    <th class="pb-3">Hours</th>
+                    <th class="pb-3">% of Day</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${activity.data.items.map(item => `
+                    <tr class="border-t border-white/10">
+                      <td class="py-3">${item.icon} ${item.activity}</td>
+                      <td class="py-3 font-mono">${item.hours}h</td>
+                      <td class="py-3 font-mono">${Math.round((item.hours / 24) * 100)}%</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            `;
+          }
+        });
+      });
+      
+      document.getElementById('vote-btn').addEventListener('click', function() {
+        this.innerHTML = '<span>✅</span> Vote Recorded!';
+        this.classList.add('bg-green-500');
+        weekProgress[3] = 50;
+        updateProgress();
+      });
+    }
+
+    // Week 4: Newsroom Simulator
+    function renderWeek4(activity) {
+      const container = document.getElementById('activity-content');
+      container.innerHTML = `
+        <div class="mb-6">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br ${activity.gradient} flex items-center justify-center text-2xl">📰</div>
+            <div>
+              <h2 class="font-display font-bold text-2xl">${activity.title}</h2>
+              <p class="text-gray-400">Practice quoting, paraphrasing, and summarizing</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Press Conference -->
+        <div class="card-gradient rounded-2xl p-6 border border-white/10 mb-6">
+          <div class="flex items-center gap-4 mb-4">
+            <div class="w-16 h-16 rounded-full bg-gradient-to-br ${activity.gradient} flex items-center justify-center text-3xl">👔</div>
+            <div>
+              <h3 class="font-display font-bold text-lg">${activity.pressConference.speaker}</h3>
+              <p class="text-blue-300 text-sm">${activity.pressConference.topic}</p>
+            </div>
+          </div>
+          <div class="bg-white/5 rounded-lg p-4 space-y-3">
+            ${activity.pressConference.statements.map((s, i) => `
+              <p class="text-gray-300 border-l-2 border-blue-400 pl-3">"${s}"</p>
+            `).join('')}
+          </div>
+        </div>
+        
+        <!-- Three Columns -->
+        <div class="grid md:grid-cols-3 gap-6">
+          <!-- Quoting -->
+          <div class="card-gradient rounded-2xl p-6 border border-white/10">
+            <h3 class="font-display font-semibold text-lg mb-4 flex items-center gap-2">
+              <span>💬</span> Quoting
+            </h3>
+            <p class="text-sm text-gray-400 mb-4">Pick the most "viral" quote from the speech</p>
+            <textarea id="quote-input" class="w-full h-24 bg-white/5 border border-white/20 rounded-lg p-3 text-sm resize-none focus:border-blue-400 focus:outline-none transition-all" placeholder="Type the exact quote..."></textarea>
+            <button class="quote-submit mt-3 w-full py-2 bg-gradient-to-r from-blue-500 to-cyan-600 rounded-lg text-sm font-medium hover:opacity-90 transition-all">Submit Quote</button>
+          </div>
+          
+          <!-- Paraphrasing -->
+          <div class="card-gradient rounded-2xl p-6 border border-white/10">
+            <h3 class="font-display font-semibold text-lg mb-4 flex items-center gap-2">
+              <span>🔄</span> Paraphrasing
+            </h3>
+            <p class="text-sm text-gray-400 mb-4">Rewrite the investment announcement in your own words</p>
+            <textarea id="paraphrase-input" class="w-full h-24 bg-white/5 border border-white/20 rounded-lg p-3 text-sm resize-none focus:border-blue-400 focus:outline-none transition-all" placeholder="Paraphrase the key point..."></textarea>
+            <button class="paraphrase-submit mt-3 w-full py-2 bg-gradient-to-r from-blue-500 to-cyan-600 rounded-lg text-sm font-medium hover:opacity-90 transition-all">Submit Paraphrase</button>
+          </div>
+          
+          <!-- Summarizing -->
+          <div class="card-gradient rounded-2xl p-6 border border-white/10">
+            <h3 class="font-display font-semibold text-lg mb-4 flex items-center gap-2">
+              <span>📝</span> Summarizing
+            </h3>
+            <p class="text-sm text-gray-400 mb-4">Write a 10-word summary of the entire speech</p>
+            <textarea id="summary-input" class="w-full h-24 bg-white/5 border border-white/20 rounded-lg p-3 text-sm resize-none focus:border-blue-400 focus:outline-none transition-all" placeholder="10 words max..." maxlength="100"></textarea>
+            <div class="flex items-center justify-between mt-2">
+              <span id="word-count" class="text-xs text-gray-400">0/10 words</span>
+            </div>
+            <button class="summary-submit mt-1 w-full py-2 bg-gradient-to-r from-blue-500 to-cyan-600 rounded-lg text-sm font-medium hover:opacity-90 transition-all">Submit Summary</button>
+          </div>
+        </div>
+        
+        <!-- Submissions Board -->
+        <div class="mt-6 card-gradient rounded-2xl p-6 border border-white/10">
+          <h3 class="font-display font-semibold text-lg mb-4 flex items-center gap-2">
+            <span>📋</span> Class Submissions
+          </h3>
+          <div id="submissions-board" class="grid md:grid-cols-3 gap-4">
+            <div class="text-center text-gray-400 text-sm py-8">No submissions yet</div>
+          </div>
+        </div>
+      `;
+      
+      setupWeek4Events();
+    }
+
+    function setupWeek4Events() {
+      const summaryInput = document.getElementById('summary-input');
+      const wordCount = document.getElementById('word-count');
+      const submissionsBoard = document.getElementById('submissions-board');
+      let submissions = { quotes: [], paraphrases: [], summaries: [] };
+      
+      summaryInput.addEventListener('input', () => {
+        const words = summaryInput.value.trim().split(/\s+/).filter(w => w);
+        wordCount.textContent = `${words.length}/10 words`;
+        wordCount.className = words.length > 10 ? 'text-xs text-red-400' : 'text-xs text-gray-400';
+      });
+      
+      function updateBoard() {
+        submissionsBoard.innerHTML = `
+          <div>
+            <h4 class="text-blue-300 text-sm font-semibold mb-2">Quotes</h4>
+            ${submissions.quotes.length ? submissions.quotes.map(q => `
+              <div class="bg-white/5 rounded-lg p-3 mb-2 text-sm">
+                <p>"${q}"</p>
+                <button class="like-btn mt-2 text-xs text-blue-400 hover:text-blue-300">❤️ Like</button>
+              </div>
+            `).join('') : '<p class="text-gray-500 text-sm">None yet</p>'}
+          </div>
+          <div>
+            <h4 class="text-blue-300 text-sm font-semibold mb-2">Paraphrases</h4>
+            ${submissions.paraphrases.length ? submissions.paraphrases.map(p => `
+              <div class="bg-white/5 rounded-lg p-3 mb-2 text-sm">${p}</div>
+            `).join('') : '<p class="text-gray-500 text-sm">None yet</p>'}
+          </div>
+          <div>
+            <h4 class="text-blue-300 text-sm font-semibold mb-2">Summaries</h4>
+            ${submissions.summaries.length ? submissions.summaries.map(s => `
+              <div class="bg-white/5 rounded-lg p-3 mb-2 text-sm">${s}</div>
+            `).join('') : '<p class="text-gray-500 text-sm">None yet</p>'}
+          </div>
+        `;
+      }
+      
+      document.querySelector('.quote-submit').addEventListener('click', () => {
+        const val = document.getElementById('quote-input').value.trim();
+        if (val) {
+          submissions.quotes.push(val);
+          document.getElementById('quote-input').value = '';
+          updateBoard();
+          weekProgress[4] = Math.min(50, (weekProgress[4] || 0) + 16);
+          updateProgress();
+        }
+      });
+      
+      document.querySelector('.paraphrase-submit').addEventListener('click', () => {
+        const val = document.getElementById('paraphrase-input').value.trim();
+        if (val) {
+          submissions.paraphrases.push(val);
+          document.getElementById('paraphrase-input').value = '';
+          updateBoard();
+          weekProgress[4] = Math.min(50, (weekProgress[4] || 0) + 17);
+          updateProgress();
+        }
+      });
+      
+      document.querySelector('.summary-submit').addEventListener('click', () => {
+        const val = document.getElementById('summary-input').value.trim();
+        if (val) {
+          submissions.summaries.push(val);
+          document.getElementById('summary-input').value = '';
+          wordCount.textContent = '0/10 words';
+          updateBoard();
+          weekProgress[4] = Math.min(50, (weekProgress[4] || 0) + 17);
+          updateProgress();
+        }
+      });
+    }
+
+    // Week 5: Ad-Buster Challenge
+    function renderWeek5(activity) {
+      const container = document.getElementById('activity-content');
+      container.innerHTML = `
+        <div class="mb-6">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br ${activity.gradient} flex items-center justify-center text-2xl">🎯</div>
+            <div>
+              <h2 class="font-display font-bold text-2xl">${activity.title}</h2>
+              <p class="text-gray-400">Identify propaganda techniques in advertisements</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Quiz Area -->
+        <div id="quiz-area" class="card-gradient rounded-2xl p-8 border border-white/10">
+          <div class="flex items-center justify-between mb-6">
+            <span class="px-3 py-1 bg-red-500/20 text-red-300 rounded-full text-sm">Question <span id="q-num">1</span>/${activity.ads.length}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-gray-400 text-sm">Score:</span>
+              <span id="quiz-score" class="text-red-400 font-bold">0</span>
+            </div>
+          </div>
+          
+          <div id="scenario-box" class="bg-white/5 rounded-xl p-6 mb-6 text-center">
+            <div class="text-6xl mb-4">📺</div>
+            <p id="scenario-text" class="text-lg">${activity.ads[0].scenario}</p>
+          </div>
+          
+          <p class="text-center text-gray-400 mb-4">What propaganda technique is being used?</p>
+          
+          <div id="options-grid" class="grid grid-cols-2 md:grid-cols-3 gap-3">
+            <button class="tech-option px-4 py-3 bg-white/10 hover:bg-red-500/20 rounded-lg border border-white/20 hover:border-red-400 transition-all text-sm" data-tech="Plain Folks">Plain Folks</button>
+            <button class="tech-option px-4 py-3 bg-white/10 hover:bg-red-500/20 rounded-lg border border-white/20 hover:border-red-400 transition-all text-sm" data-tech="Bandwagon">Bandwagon</button>
+            <button class="tech-option px-4 py-3 bg-white/10 hover:bg-red-500/20 rounded-lg border border-white/20 hover:border-red-400 transition-all text-sm" data-tech="Fear Appeal">Fear Appeal</button>
+            <button class="tech-option px-4 py-3 bg-white/10 hover:bg-red-500/20 rounded-lg border border-white/20 hover:border-red-400 transition-all text-sm" data-tech="Testimonial">Testimonial</button>
+            <button class="tech-option px-4 py-3 bg-white/10 hover:bg-red-500/20 rounded-lg border border-white/20 hover:border-red-400 transition-all text-sm" data-tech="Transfer">Transfer</button>
+            <button class="tech-option px-4 py-3 bg-white/10 hover:bg-red-500/20 rounded-lg border border-white/20 hover:border-red-400 transition-all text-sm col-span-2 md:col-span-3" data-tech="Glittering Generalities">Glittering Generalities</button>
+          </div>
+          
+          <div id="feedback-box" class="hidden mt-6 p-4 rounded-lg"></div>
+        </div>
+        
+        <!-- Veracity Challenge -->
+        <div class="mt-6 card-gradient rounded-2xl p-6 border border-white/10">
+          <h3 class="font-display font-semibold text-lg mb-4 flex items-center gap-2">
+            <span>🔍</span> Veracity Challenge
+          </h3>
+          <p class="text-gray-400 mb-4">An ad claims: "Studies show this product increases energy by 300%!"</p>
+          <p class="mb-4">What website would you use to verify this claim?</p>
+          <div class="flex gap-3">
+            <input type="text" id="verify-url" class="flex-1 bg-white/5 border border-white/20 rounded-lg px-4 py-2 focus:border-red-400 focus:outline-none" placeholder="e.g., snopes.com, factcheck.org...">
+            <button id="verify-btn" class="px-6 py-2 bg-gradient-to-r ${activity.gradient} rounded-lg font-medium hover:opacity-90 transition-all">Verify</button>
+          </div>
+          <div id="verify-feedback" class="hidden mt-4 p-3 rounded-lg"></div>
+        </div>
+      `;
+      
+      setupWeek5Events(activity);
+    }
+
+    let currentQuizQ = 0;
+    let quizScore = 0;
+    
+    function setupWeek5Events(activity) {
+      const options = document.querySelectorAll('.tech-option');
+      
+      options.forEach(opt => {
+        opt.addEventListener('click', () => {
+          const selected = opt.dataset.tech;
+          const correct = activity.ads[currentQuizQ].technique;
+          const feedback = document.getElementById('feedback-box');
+          
+          options.forEach(o => o.disabled = true);
+          
+          if (selected === correct) {
+            opt.classList.add('bg-green-500/30', 'border-green-400');
+            feedback.className = 'mt-6 p-4 rounded-lg bg-green-500/20 border border-green-400';
+            feedback.innerHTML = `<p class="text-green-300">✅ Correct! ${activity.ads[currentQuizQ].explanation}</p>`;
+            quizScore++;
+            document.getElementById('quiz-score').textContent = quizScore;
+          } else {
+            opt.classList.add('bg-red-500/30', 'border-red-400');
+            feedback.className = 'mt-6 p-4 rounded-lg bg-red-500/20 border border-red-400';
+            feedback.innerHTML = `<p class="text-red-300">❌ Not quite. The answer is <strong>${correct}</strong>. ${activity.ads[currentQuizQ].explanation}</p>`;
+          }
+          feedback.classList.remove('hidden');
+          
+          setTimeout(() => {
+            currentQuizQ++;
+            if (currentQuizQ < activity.ads.length) {
+              document.getElementById('q-num').textContent = currentQuizQ + 1;
+              document.getElementById('scenario-text').textContent = activity.ads[currentQuizQ].scenario;
+              feedback.classList.add('hidden');
+              options.forEach(o => {
+                o.disabled = false;
+                o.classList.remove('bg-green-500/30', 'border-green-400', 'bg-red-500/30', 'border-red-400');
+              });
+            } else {
+              document.getElementById('quiz-area').innerHTML = `
+                <div class="text-center py-8">
+                  <div class="text-6xl mb-4">🏆</div>
+                  <h3 class="font-display font-bold text-2xl mb-2">Quiz Complete!</h3>
+                  <p class="text-xl text-red-300">Score: ${quizScore}/${activity.ads.length}</p>
+                </div>
+              `;
+              weekProgress[5] = Math.round((quizScore / activity.ads.length) * 50);
+              updateProgress();
+            }
+          }, 2500);
+        });
+      });
+      
+      document.getElementById('verify-btn').addEventListener('click', () => {
+        const url = document.getElementById('verify-url').value.trim().toLowerCase();
+        const feedback = document.getElementById('verify-feedback');
+        const validSites = ['snopes', 'factcheck', 'politifact', 'reuters', 'apnews', 'google'];
+        
+        if (validSites.some(site => url.includes(site))) {
+          feedback.className = 'mt-4 p-3 rounded-lg bg-green-500/20 border border-green-400';
+          feedback.innerHTML = '✅ Great choice! This is a reliable fact-checking source.';
+        } else if (url) {
+          feedback.className = 'mt-4 p-3 rounded-lg bg-amber-500/20 border border-amber-400';
+          feedback.innerHTML = '⚠️ Consider using established fact-checking sites like Snopes, FactCheck.org, or Reuters.';
+        } else {
+          feedback.className = 'mt-4 p-3 rounded-lg bg-red-500/20 border border-red-400';
+          feedback.innerHTML = '❌ Please enter a website URL.';
+        }
+        feedback.classList.remove('hidden');
+      });
+    }
+
+    // Week 6: Inverted Pyramid Puzzle
+    function renderWeek6(activity) {
+      const container = document.getElementById('activity-content');
+      const shuffled = [...activity.sentences].sort(() => Math.random() - 0.5);
+      
+      container.innerHTML = `
+        <div class="mb-6">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br ${activity.gradient} flex items-center justify-center text-2xl">🔺</div>
+            <div>
+              <h2 class="font-display font-bold text-2xl">${activity.title}</h2>
+              <p class="text-gray-400">Arrange news sentences from most to least important</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="grid lg:grid-cols-2 gap-6">
+          <!-- Sentence Pool -->
+          <div class="card-gradient rounded-2xl p-6 border border-white/10">
+            <h3 class="font-display font-semibold text-lg mb-4 flex items-center gap-2">
+              <span>📋</span> Scrambled Sentences
+            </h3>
+            <div id="sentence-pool" class="space-y-3">
+              ${shuffled.map(s => `
+                <div class="pyramid-item bg-white/10 rounded-lg p-4 cursor-pointer hover:bg-violet-500/20 border border-white/20 hover:border-violet-400 transition-all" data-id="${s.id}" data-importance="${s.importance}">
+                  <p class="text-sm">${s.text}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          
+          <!-- Pyramid Structure -->
+          <div class="card-gradient rounded-2xl p-6 border border-white/10">
+            <h3 class="font-display font-semibold text-lg mb-4 flex items-center gap-2">
+              <span>🔺</span> Build the Inverted Pyramid
+            </h3>
+            <div class="text-center text-xs text-gray-400 mb-4">Click sentences in order: Most Important → Least Important</div>
+            
+            <div id="pyramid-structure" class="space-y-3">
+              <div class="pyramid-slot bg-violet-500/20 border-2 border-dashed border-violet-400 rounded-lg p-4 min-h-[60px] flex items-center justify-center" data-slot="1">
+                <span class="text-violet-300 text-sm">1. LEAD (Most Important)</span>
+              </div>
+              <div class="pyramid-slot bg-violet-500/15 border-2 border-dashed border-violet-400/70 rounded-lg p-4 min-h-[60px] flex items-center justify-center" data-slot="2">
+                <span class="text-violet-300/70 text-sm">2. Body</span>
+              </div>
+              <div class="pyramid-slot bg-violet-500/10 border-2 border-dashed border-violet-400/50 rounded-lg p-4 min-h-[60px] flex items-center justify-center" data-slot="3">
+                <span class="text-violet-300/50 text-sm">3. Body</span>
+              </div>
+              <div class="pyramid-slot bg-violet-500/5 border-2 border-dashed border-violet-400/30 rounded-lg p-4 min-h-[60px] flex items-center justify-center" data-slot="4">
+                <span class="text-violet-300/30 text-sm">4. Body</span>
+              </div>
+              <div class="pyramid-slot bg-white/5 border-2 border-dashed border-white/20 rounded-lg p-4 min-h-[60px] flex items-center justify-center" data-slot="5">
+                <span class="text-gray-400 text-sm">5. TAIL (Least Important)</span>
+              </div>
+            </div>
+            
+            <div class="mt-6 flex gap-3">
+              <button id="check-pyramid" class="flex-1 px-4 py-3 bg-gradient-to-r ${activity.gradient} rounded-lg font-medium hover:opacity-90 transition-all">
+                Check Order
+              </button>
+              <button id="reset-pyramid" class="px-4 py-3 bg-white/10 hover:bg-white/20 rounded-lg font-medium transition-all">
+                Reset
+              </button>
+            </div>
+            
+            <div id="pyramid-result" class="hidden mt-4 p-4 rounded-lg"></div>
+          </div>
+        </div>
+      `;
+      
+      setupWeek6Events(activity);
+    }
+
+    let pyramidOrder = [];
+    
+    function setupWeek6Events(activity) {
+      const items = document.querySelectorAll('.pyramid-item');
+      const slots = document.querySelectorAll('.pyramid-slot');
+      let currentSlot = 0;
+      
+      items.forEach(item => {
+        item.addEventListener('click', () => {
+          if (currentSlot >= 5) return;
+          
+          const slot = slots[currentSlot];
+          slot.innerHTML = `<p class="text-sm">${item.querySelector('p').textContent}</p>`;
+          slot.dataset.itemId = item.dataset.id;
+          slot.dataset.importance = item.dataset.importance;
+          item.classList.add('opacity-30', 'pointer-events-none');
+          pyramidOrder.push(parseInt(item.dataset.importance));
+          currentSlot++;
+        });
+      });
+      
+      document.getElementById('check-pyramid').addEventListener('click', () => {
+        const result = document.getElementById('pyramid-result');
+        const correctOrder = [1, 2, 3, 4, 5];
+        let score = 0;
+        
+        slots.forEach((slot, i) => {
+          const importance = parseInt(slot.dataset.importance);
+          if (importance === correctOrder[i]) {
+            slot.classList.add('border-green-400', 'bg-green-500/20');
+            score++;
+          } else {
+            slot.classList.add('border-red-400', 'bg-red-500/20');
+          }
+        });
+        
+        if (score === 5) {
+          result.className = 'mt-4 p-4 rounded-lg bg-green-500/20 border border-green-400';
+          result.innerHTML = '🎉 Perfect! You\'ve mastered the inverted pyramid structure!';
+        } else {
+          result.className = 'mt-4 p-4 rounded-lg bg-amber-500/20 border border-amber-400';
+          result.innerHTML = `You got ${score}/5 correct. Remember: Lead → Body → Tail (most to least important)`;
+        }
+        result.classList.remove('hidden');
+        weekProgress[6] = Math.round((score / 5) * 50);
+        updateProgress();
+      });
+      
+      document.getElementById('reset-pyramid').addEventListener('click', () => {
+        currentSlot = 0;
+        pyramidOrder = [];
+        document.querySelectorAll('.pyramid-item').forEach(item => {
+          item.classList.remove('opacity-30', 'pointer-events-none');
+        });
+        slots.forEach((slot, i) => {
+          slot.classList.remove('border-green-400', 'bg-green-500/20', 'border-red-400', 'bg-red-500/20');
+          const labels = ['1. LEAD (Most Important)', '2. Body', '3. Body', '4. Body', '5. TAIL (Least Important)'];
+          slot.innerHTML = `<span class="text-violet-300 text-sm">${labels[i]}</span>`;
+          delete slot.dataset.itemId;
+          delete slot.dataset.importance;
+        });
+        document.getElementById('pyramid-result').classList.add('hidden');
+      });
+    }
+
+    // Week 7: Peer Review
+    function renderWeek7(activity) {
+      const container = document.getElementById('activity-content');
+      container.innerHTML = `
+        <div class="mb-6">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br ${activity.gradient} flex items-center justify-center text-2xl">✏️</div>
+            <div>
+              <h2 class="font-display font-bold text-2xl">${activity.title}</h2>
+              <p class="text-gray-400">Practice revision and editing skills</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="grid lg:grid-cols-2 gap-6">
+          <!-- Original Text -->
+          <div class="card-gradient rounded-2xl p-6 border border-white/10">
+            <h3 class="font-display font-semibold text-lg mb-4 flex items-center gap-2">
+              <span>📄</span> Original Draft
+            </h3>
+            <div id="original-text" class="bg-white/5 rounded-lg p-4 leading-relaxed">
+              ${activity.sampleText.split(' ').map(word => {
+                const error = activity.errors.find(e => word.includes(e.wrong));
+                if (error) {
+                  return `<span class="error-word cursor-pointer hover:bg-fuchsia-500/30 rounded px-1 transition-all" data-wrong="${error.wrong}" data-correct="${error.correct}" data-type="${error.type}">${word}</span>`;
+                }
+                return word;
+              }).join(' ')}
+            </div>
+            <div class="mt-4 text-sm text-gray-400">
+              <span class="text-fuchsia-300">💡 Tip:</span> Click on words you think contain errors
+            </div>
+            <div id="error-count" class="mt-2 text-sm">
+              Errors found: <span class="text-fuchsia-400 font-bold">0</span>/${activity.errors.length}
+            </div>
+          </div>
+          
+          <!-- Editing Panel -->
+          <div class="card-gradient rounded-2xl p-6 border border-white/10">
+            <h3 class="font-display font-semibold text-lg mb-4 flex items-center gap-2">
+              <span>✏️</span> Editing Panel
+            </h3>
+            
+            <div id="corrections-list" class="space-y-3 mb-6 max-h-[200px] overflow-auto scroll-container">
+              <p class="text-gray-400 text-sm">Click on errors in the text to add corrections here...</p>
+            </div>
+            
+            <div class="border-t border-white/10 pt-6">
+              <h4 class="font-semibold mb-3 flex items-center gap-2">
+                <span>💭</span> Add Structural Comment
+              </h4>
+              <textarea id="structure-comment" class="w-full h-20 bg-white/5 border border-white/20 rounded-lg p-3 text-sm resize-none focus:border-fuchsia-400 focus:outline-none" placeholder="e.g., 'This paragraph feels out of place; can we move it higher?'"></textarea>
+              <button id="add-comment" class="mt-3 w-full py-2 bg-gradient-to-r ${activity.gradient} rounded-lg text-sm font-medium hover:opacity-90 transition-all">
+                Add Comment
+              </button>
+            </div>
+            
+            <div id="comments-list" class="mt-4 space-y-2"></div>
+          </div>
+        </div>
+        
+        <!-- Final Version -->
+        <div class="mt-6 card-gradient rounded-2xl p-6 border border-white/10">
+          <h3 class="font-display font-semibold text-lg mb-4 flex items-center gap-2">
+            <span>📝</span> Revised Version
+          </h3>
+          <textarea id="revised-text" class="w-full h-32 bg-white/5 border border-white/20 rounded-lg p-4 resize-none focus:border-fuchsia-400 focus:outline-none" placeholder="Write your corrected version of the text here..."></textarea>
+          <div class="mt-4 flex gap-3">
+            <button id="publish-btn" class="flex-1 px-4 py-3 bg-gradient-to-r ${activity.gradient} rounded-lg font-medium hover:opacity-90 transition-all flex items-center justify-center gap-2">
+              <span>🚀</span> Publish to Digital Magazine
+            </button>
+          </div>
+          <div id="publish-result" class="hidden mt-4"></div>
+        </div>
+      `;
+      
+      setupWeek7Events(activity);
+    }
+
+    let errorsFound = 0;
+    
+    function setupWeek7Events(activity) {
+      const errorWords = document.querySelectorAll('.error-word');
+      const correctionsList = document.getElementById('corrections-list');
+      const commentsList = document.getElementById('comments-list');
+      
+      errorWords.forEach(word => {
+        word.addEventListener('click', () => {
+          if (word.classList.contains('found')) return;
+          
+          word.classList.add('found', 'bg-fuchsia-500/30', 'line-through');
+          errorsFound++;
+          document.querySelector('#error-count span').textContent = errorsFound;
+          
+          if (errorsFound === 1) correctionsList.innerHTML = '';
+          
+          const correction = document.createElement('div');
+          correction.className = 'bg-white/5 rounded-lg p-3 text-sm';
+          correction.innerHTML = `
+            <div class="flex items-center gap-2 mb-1">
+              <span class="px-2 py-0.5 bg-fuchsia-500/20 text-fuchsia-300 rounded text-xs">${word.dataset.type}</span>
+            </div>
+            <p><span class="line-through text-red-400">${word.dataset.wrong}</span> → <span class="text-green-400">${word.dataset.correct}</span></p>
+          `;
+          correctionsList.appendChild(correction);
+          
+          weekProgress[7] = Math.round((errorsFound / activity.errors.length) * 35);
+          updateProgress();
+        });
+      });
+      
+      document.getElementById('add-comment').addEventListener('click', () => {
+        const comment = document.getElementById('structure-comment').value.trim();
+        if (comment) {
+          const commentEl = document.createElement('div');
+          commentEl.className = 'bg-amber-500/10 border border-amber-400/30 rounded-lg p-3 text-sm';
+          commentEl.innerHTML = `<span class="text-amber-300">💭</span> ${comment}`;
+          commentsList.appendChild(commentEl);
+          document.getElementById('structure-comment').value = '';
+        }
+      });
+      
+      document.getElementById('publish-btn').addEventListener('click', () => {
+        const revisedText = document.getElementById('revised-text').value.trim();
+        const result = document.getElementById('publish-result');
+        
+        if (revisedText.length > 50) {
+          result.className = 'mt-4 p-4 rounded-lg bg-green-500/20 border border-green-400 text-center';
+          result.innerHTML = `
+            <div class="text-4xl mb-2">🎉</div>
+            <p class="text-green-300 font-semibold">Successfully Published!</p>
+            <p class="text-sm text-gray-400 mt-1">Your article is now live in the Digital Magazine</p>
+          `;
+          weekProgress[7] = Math.min(50, (weekProgress[7] || 0) + 15);
+          updateProgress();
+        } else {
+          result.className = 'mt-4 p-4 rounded-lg bg-amber-500/20 border border-amber-400';
+          result.innerHTML = '<p class="text-amber-300">Please write at least a paragraph before publishing.</p>';
+        }
+        result.classList.remove('hidden');
+      });
+    }
+
+    // Event Listeners
+    document.getElementById('home-btn').addEventListener('click', showHome);
+    document.getElementById('scores-btn').addEventListener('click', showScoresModal);
+    document.getElementById('close-scores').addEventListener('click', hideScoresModal);
+    
+    // Close modal when clicking outside
+    document.getElementById('scores-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'scores-modal') {
+        hideScoresModal();
+      }
+    });
+    
+    document.querySelectorAll('.week-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const week = parseInt(card.dataset.week);
+        showActivity(week);
+      });
+    });
+
+    // Initialize
+    updateUI();
+    updateProgress();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c033462979c6e8f',t:'MTc2ODc5MjkxNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
